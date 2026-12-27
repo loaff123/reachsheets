@@ -1,5 +1,7 @@
 # ReachSheets
 
+[Explore the atlas · 在线体验](https://loaff123.github.io/reachsheets/)
+
 A 41.96 km stretch of the Rio Grande fits on nine overlapping A4 sheets at 1:20,000. Always taking the longest reach that fits gives nine too. The difference is how often and how far you need to rotate the paper. The sum of angle changes drops from 225° to 50° on the supplied line.
 
 ReachSheets lays out an ordered strip atlas for people preparing field diagrams or GIS page indexes. It minimises the sheet count first and total rotation second, on a finite grid of positions and angles. The built-in example uses [USGS flowlines](NOTICE.md). The software runs locally with no runtime packages, tile server or API key.
