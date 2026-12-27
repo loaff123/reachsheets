@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ReachSheets · Strip map planner</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div class="wrap bar">
+          <div class="brand">
+            <svg viewBox="0 0 46 38" width="44" height="36" aria-hidden="true">
+              <path
+                d="M2 8L16 3L30 8L44 3V30L30 35L16 30L2 35Z"
+                stroke="#bcdbce"
+                fill="none"
+                stroke-width="2"
+              />
+              <path d="M16 3V30M30 8V35" stroke="#bcdbce" />
+              <path d="M2 25C11 6 25 35 44 13" stroke="#ffbb83" fill="none" stroke-width="3.5" /></svg
+            >ReachSheets
+          </div>
+          <nav>
+            <button id="lang">简中</button><button id="open" data-t="Open GeoJSON|导入 GeoJSON"></button
+            ><input
+              hidden
+              id="file"
+              data-a="Open local line|选择本地线路"
+              type="file"
+              accept=".json,.geojson"
+            /><button id="print" class="orange" data-t="Print atlas|打印图册" disabled></button>
+          </nav>
+        </div>
+      </header>
+      <main class="wrap">
+        <div class="bar hero">
+          <div>
+            <small id="source"></small>
+            <h1 data-t="Follow the river, page by page|沿河分幅制图"></h1>
+          </div>
+          <button id="reset" disabled data-t="↺ Reset|↺ 重置"></button>
+        </div>
+        <section class="controls" data-a="Planning settings|规划设置">
+          <label
+            ><span data-t="Scale|比例尺"></span
+            ><select id="scale"></select
+          ></label>
+          <label
+            ><span data-t="Clearance · m|两侧留白 · 米"></span
+            ><select id="buffer"></select
+          ></label>
+          <label
+            ><span data-t="Overlap · m|沿线重叠 · 米"></span
+            ><select id="overlap"></select
+          ></label>
+          <label
+            ><span data-t="Angle step|角度步长"></span
+            ><select id="step"></select
+          ></label>
+          <label
+            ><span data-t="Max spacing · m|最大站距 · 米"></span
+            ><select id="spacing"></select
+          ></label>
+        </section>
+        <p id="status" role="alert"></p>
+        <div id="summary" aria-live="polite">
+          <div><b id="count"></b><span data-t="Sheets|总页数"></span></div>
+          <div><b id="turn"></b><span data-t="Total turn|累计转角"></span></div>
+          <div><b id="distance"></b><span data-t="Route length|线路长度"></span></div>
+          <p id="comparison"></p>
+        </div>
+        <div class="grid">
+          <section id="atlas" class="panel">
+            <div class="bar">
+              <h2 data-t="Sheet index|分幅索引"></h2>
+              <button id="geo" disabled>↓ GeoJSON</button>
+            </div>
+            <svg
+              id="map"
+              tabindex="0"
+              role="img"
+              data-a="Route with sheet outlines. Use arrow keys to move between sheets.|线路与分幅图框，用方向键切换页面。"
+            ></svg>
+            <p data-t="Choose a frame or use ← → to change sheets.|点击图框或用 ← → 切换分幅。"></p>
+          </section>
+          <section class="panel inspector">
+            <div class="bar">
+              <div class="pages">
+                <button id="prev" disabled data-a="Previous sheet|上一页">←</button
+                ><select id="page" disabled data-a="Current sheet|当前页"></select
+                ><button id="next" disabled data-a="Next sheet|下一页">→</button>
+              </div>
+              <button id="svg" disabled>↓ SVG</button>
+            </div>
+            <div id="preview"></div>
+            <div class="legend">
+              <span data-t="Assigned line|本页线路"></span><span data-t="Extension|重叠延伸"></span
+              ><span data-t="Clearance|留白"></span>
+            </div>
+            <dl id="details"></dl>
+            <button
+              id="protect"
+              disabled
+              data-t="Keep breaks 500 m away from B|B 点前后 500 米内禁止换页"
+            ></button>
+          </section>
+        </div>
+        <section class="panel zones">
+          <div class="bar">
+            <h2 data-t="Keep a reach on one sheet|指定不换页区段"></h2>
+            <button id="clear" disabled data-t="Clear zones|清空区段"></button>
+          </div>
+          <p
+            data-t="Exclude handoffs at or between two distances from the start. A long exclusion may make a plan impossible.|禁止在起点累计距离的指定区间内换页，包含两端。区段过长可能导致无解。"
+          ></p>
+          <form id="zoneForm">
+            <label
+              ><span data-t="Start · km|起点 · 公里"></span><input id="lo" inputmode="decimal" value="4"
+            /></label>
+            <label
+              ><span data-t="End · km|终点 · 公里"></span><input id="hi" inputmode="decimal" value="6"
+            /></label>
+            <button id="add" disabled data-t="Add zone|添加区段"></button>
+          </form>
+          <div id="tags"></div>
+        </section>
+        <section class="panel ledger">
+          <div class="bar">
+            <h2 data-t="Sheet schedule|分幅明细"></h2>
+            <button id="json" disabled>↓ JSON</button>
+          </div>
+          <div class="scroll" tabindex="0" role="region" data-a="Sheet details|分幅数据">
+            <table>
+              <thead>
+                <tr>
+                  <th data-t="Sheet|页码"></th>
+                  <th data-t="A → B · km|A → B · 公里"></th>
+                  <th data-t="With overlap · km|含延伸 · 公里"></th>
+                  <th data-t="Shared with prior · m|与上页重叠 · 米"></th>
+                  <th data-t="Rightward direction¹|向右方向¹"></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <p
+            data-t="¹ Direction of the page’s rightward axis, counterclockwise from east. A north-up page reads 0°. Distances follow the projected line.|¹ 纸面向右方向，以东为零逆时针计。正北朝上时为 0°。距离沿投影线计算。"
+          ></p>
+        </section>
+        <div class="notes">
+          <section>
+            <h3 data-t="What is optimal?|优化目标"></h3>
+            <p
+              data-t="Fewest sheets first, then least total rotation between neighbours. Handoffs use original and interpolated vertices. Overlap snaps outward to stations. Smaller angular and spacing steps can change the answer.|先求最少页数，再求相邻页累计转角最小。换页位置限定在原有与插入顶点。重叠区向外扩到站点。角度和站距设置会改变结果。"
+            ></p>
+          </section>
+          <section>
+            <h3 data-t="Print &amp; GIS|打印与 GIS"></h3>
+            <p
+              data-t="A4 landscape, actual size, no headers. Check the frame measures 240 × 150 mm. Export WGS84 polygons to overlay on your own maps. Local equirectangular projection. Planning only, no navigation or survey use.|A4 横向，原尺寸，关闭页眉页脚。请确认图框为 240 × 150 毫米。可导出 WGS84 面叠加到自己的地图。采用局部等距圆柱投影，仅供规划，不能用于导航或测量。"
+            ></p>
+          </section>
+          <section>
+            <h3 data-t="Local data|本地数据"></h3>
+            <p
+              data-t="Open a single WGS84 LineString or Feature, up to 2 MiB. Processing stays in your browser. Refresh clears changes. Exports reveal locations.|导入单个 WGS84 LineString 或 Feature，最大 2 MiB。浏览器本地处理，刷新会清空。导出数据含地理位置。"
+            ></p>
+            <a href="./NOTICE.md" data-t="USGS data &amp; limits|USGS 数据与限制"></a> ·
+            <a href="./LICENSE">MIT</a>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div id="paper"></div>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
